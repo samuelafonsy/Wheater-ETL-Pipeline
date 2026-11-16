@@ -1,10 +1,43 @@
 # Python-generated files
 __pycache__/
-*.py[oc]
+*.py[cod]
+*.pyo
+*.pyd
+*.so
 build/
 dist/
+*.egg-info/
 wheels/
 *.egg-info
 
 # Virtual environments
-.venv
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+config/.env
+config/.env.*
+!config/.env.example
+
+# Environment and secrets
+*.pem
+*.key
+*.crt
+*.p12
+*.sqlite3
+*.db
+
+# Generated data and logs
+*.log
+*.csv
+*.json
+!data/.gitkeep
+
+# Editors / IDE
+.vscode/
+.idea/
+.DS_Store
+
+# OS files
+Thumbs.db
