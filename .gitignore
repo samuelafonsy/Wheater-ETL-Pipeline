@@ -13,14 +13,14 @@ wheels/
 # Virtual environments
 .venv/
 venv/
+
+# Environment and secrets
 .env
 .env.*
 !.env.example
 config/.env
 config/.env.*
 !config/.env.example
-
-# Environment and secrets
 *.pem
 *.key
 *.crt
@@ -33,6 +33,7 @@ config/.env.*
 *.csv
 *.json
 !data/.gitkeep
+!docs/**/*.md
 
 # Editors / IDE
 .vscode/

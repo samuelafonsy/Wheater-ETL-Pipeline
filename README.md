@@ -1,33 +1,69 @@
 # 🌦️ Wheater ETL Pipeline
 
-Projeto de pipeline ETL em Python para coleta, transformação e armazenamento de dados meteorológicos em PostgreSQL. A ideia central é extrair informações da API OpenWeather, padronizar os campos para uso analítico e preparar a base para escalabilidade com orquestração via Apache Airflow.
+Pipeline ETL em Python para coleta, transformação e armazenamento de dados meteorológicos em PostgreSQL, com foco em automação e preparação para orquestração com Apache Airflow.
 
-Este projeto foi desenvolvido com foco em automação, organização e preparação para pipelines de dados em ambientes de produção e análise.
+Este projeto foi desenvolvido para demonstrar um fluxo real de engenharia de dados, desde a extração de dados externos até a carga em banco relacional para análise e exploração posterior.
 
 ---
 
-## 🎯 Objetivo do projeto
+## 📌 Índice
 
-O objetivo deste pipeline é automatizar a coleta de dados climáticos da cidade de Luanda e disponibilizar esses dados em um formato pronto para análise e integração com ferramentas de BI, dashboards e orquestração de fluxos de dados.
+- [Sobre o projeto](#-sobre-o-projeto)
+- [Arquitetura do pipeline](#-arquitetura-do-pipeline)
+- [Stack tecnológica](#-stack-tecnológica)
+- [Estrutura do projeto](#-estrutura-do-projeto)
+- [Pré-requisitos](#-pré-requisitos)
+- [Instalação e configuração](#-instalação-e-configuração)
+- [Como executar](#-como-executar)
+- [Detalhamento do ETL](#-detalhamento-do-etl)
+- [Airflow](#-airflow)
+- [Segurança](#-segurança)
+- [Próximos passos](#-próximos-passos)
+- [Autor](#-autor)
 
-O fluxo atual cobre:
+---
+
+## 🎯 Sobre o projeto
+
+O objetivo deste projeto é automatizar a coleta de dados climáticos da cidade de Luanda e disponibilizar essas informações em um formato estruturado, limpo e pronto para análise.
+
+O fluxo atual inclui:
 
 - Extração dos dados da API OpenWeather
 - Transformação e normalização dos campos
 - Carga em banco PostgreSQL
-- Estrutura pronta para expansão com Airflow
+- Estrutura preparada para evolução para orquestração com Airflow
+
+Esse tipo de pipeline é útil para cenários de Data Engineering, análise exploratória, dashboards e integração com ferramentas de BI.
+
+---
+
+## 🏗️ Arquitetura do pipeline
+
+<p align="center">
+  <img src="docs/arquitetura_de_dados.png" alt="Arquitetura do Pipeline ETL" width="100%">
+</p>
+
+O pipeline foi desenhado em uma arquitetura modular dividida em três pilares principais:
+
+1. **Source:** Consumo de dados meteorológicos via requisições HTTP REST na API OpenWeather.
+2. **Process & Flow (ETL):** Extração e sanitização via scripts Python, com suporte do Pandas para normalização de coleções JSON em estruturas tabulares.
+3. **Storage & Infra:** Persistência em banco PostgreSQL, com possibilidade de evolução para orquestração via Apache Airflow.
+
+Essa estrutura permite organizar melhor a coleta, o processamento e o carregamento dos dados, mantendo o projeto escalável e fácil de evoluir.
 
 ---
 
 ## 🧱 Stack tecnológica
 
 - Python 3.14+
-- [uv](https://github.com/astral-sh/uv) para gestão de dependências e ambiente
-- Pandas para transformação e manipulação dos dados
-- SQLAlchemy para conexões com banco de dados
+- [uv](https://github.com/astral-sh/uv) para gestão do ambiente e dependências
+- Pandas para manipulação e transformação dos dados
+- Requests para consumo da API externa
+- SQLAlchemy para conexão com banco de dados
 - Psycopg2 para integração com PostgreSQL
-- Requests para consumir a API externa
-- python-dotenv para variáveis de ambiente
+- python-dotenv para gerenciamento de variáveis de ambiente
+- Docker e PostgreSQL para ambiente local de banco
 - Apache Airflow (planejado para orquestração futura)
 
 ---
@@ -38,17 +74,20 @@ O fluxo atual cobre:
 Wheater/
 ├── .gitignore
 ├── .python-version
-├── pyproject.toml
 ├── README.md
 ├── main.py
-├── processo.md
+├── pyproject.toml
 ├── uv.lock
+├── processo.md
 ├── config/
-│   └── .env.example
+│   ├── .env.example
+│   └── .env
 ├── data/
+│   ├── .gitkeep
 │   └── weather_data.json
 ├── docs/
-│   └── ComandosDocker.md
+│   ├── ComandosDocker.md
+│   └── arquitetura_de_dados.png
 ├── notebook/
 │   └── analises_wheater.ipynb
 ├── src/
@@ -63,21 +102,40 @@ Wheater/
 
 ---
 
-## ⚙️ Como executar
+## ✅ Pré-requisitos
 
-1. Crie o ambiente local com `uv`:
+Antes de rodar o projeto, você precisa ter instalado:
+
+- Python 3.14+
+- [uv](https://github.com/astral-sh/uv)
+- Docker e Docker Compose
+- PostgreSQL em execução localmente ou via container
+- Chave da API do OpenWeatherMap
+
+---
+
+## ⚙️ Instalação e configuração
+
+1. Clone o repositório:
+
+```bash
+git clone <url-do-repositorio>
+cd Wheater
+```
+
+2. Crie o ambiente virtual com uv:
 
 ```bash
 uv sync
 ```
 
-2. Copie o arquivo de exemplo de variáveis de ambiente:
+3. Copie o arquivo de exemplo de variáveis de ambiente:
 
 ```bash
 cp config/.env.example config/.env
 ```
 
-3. Preencha os valores necessários no arquivo `config/.env`:
+4. Preencha o arquivo `config/.env` com suas credenciais:
 
 ```env
 API_KEY=sua_api_key_aqui
@@ -86,29 +144,62 @@ password=sua_senha
 database=weather_db
 ```
 
-4. Execute o pipeline:
+> Importante: nunca versionar chaves reais, senhas ou dados sensíveis no GitHub.
+
+---
+
+## ▶️ Como executar
+
+No diretório do projeto, execute:
 
 ```bash
 python main.py
 ```
 
----
+Esse comando executa o pipeline completo:
 
-## 🔐 Segurança e boas práticas
-
-Este projeto não deve armazenar segredos diretamente no GitHub. Por isso:
-
-- o arquivo `config/.env` deve ficar localmente em sua máquina
-- o repositório usa regras em `.gitignore` para ignorar arquivos sensíveis
-- o projeto também pode evoluir para uso de secret manager em produção, como AWS Secrets Manager, GCP Secret Manager ou Vault
-
-> Importante: nunca commitar chaves de API, senhas, credenciais de banco ou dados privados.
+- extração da API
+- transformação dos dados
+- carga no PostgreSQL
 
 ---
 
-## 🛠️ Orquestração com Airflow
+## 🔍 Detalhamento do ETL
 
-A estrutura atual já está preparada para evoluir para um fluxo orquestrado com Apache Airflow. A ideia é migrar o pipeline para DAGs no futuro, com etapas como:
+### 1. Extract
+
+O módulo [src/extract_data.py](src/extract_data.py) acessa a API do OpenWeather e salva a resposta em JSON dentro da pasta `data/`.
+
+Funções principais:
+
+- consulta da API com requests
+- validação do código HTTP
+- persistência do JSON bruto
+
+### 2. Transform
+
+O módulo [src/transform_data.py](src/transform_data.py) lê o JSON, normaliza os campos e converte dados aninhados em colunas tabulares com Pandas.
+
+Entre as transformações principais:
+
+- extração da chave `weather`
+- renomeação de colunas para nomes mais legíveis
+- remoção de campos redundantes
+- conversão de timestamps para timezone de África/Luanda
+
+### 3. Load
+
+O módulo [src/load.py](src/load.py) conecta ao PostgreSQL e grava o DataFrame em uma tabela, usando `to_sql` com `if_exists="append"`.
+
+Isso permite que os dados sejam persistidos para consulta posterior em SQL ou ferramentas analíticas.
+
+---
+
+## 🛠️ Airflow
+
+Este projeto já está estruturado para evoluir para uma orquestração com Apache Airflow.
+
+A ideia para o próximo passo é criar DAGs com as etapas:
 
 - `extract_weather_data`
 - `transform_weather_data`
@@ -116,23 +207,36 @@ A estrutura atual já está preparada para evoluir para um fluxo orquestrado com
 - `quality_checks`
 - `notify_alerts`
 
-Essa abordagem permite:
+Com o Airflow, será possível:
 
-- execução agendada
-- recuperação de falhas
-- monitoramento de jobs
-- integração com outros fluxos de dados
+- agendar a execução a cada hora ou dia
+- monitorar falhas
+- rastrear logs de execução
+- melhorar a confiabilidade do pipeline
+
+---
+
+## 🔐 Segurança
+
+Para manter o projeto seguro:
+
+- o arquivo `.env` fica localmente e não entra no Git
+- o repositório usa regras em [.gitignore](.gitignore) para ignorar arquivos sensíveis
+- dados da API, senhas e credenciais do banco nunca devem ser expostos no código
+- em produção, é ideal usar secret manager como AWS Secrets Manager, GCP Secret Manager ou HashiCorp Vault
+
+> Nunca commitar chaves de API, senhas ou arquivos com dados sensíveis.
 
 ---
 
 ## 📈 Próximos passos
 
-- implementar DAG do Airflow para agendamento
+- implementar DAG no Airflow
+- configurar execução agendada por hora
 - adicionar validações de qualidade de dados
-- criar tabelas em schema de analytics
-- registrar logs e métricas de execução
-- separar ambiente de desenvolvimento e produção
-- configurar pipeline para múltiplas cidades ou regiões
+- criar esquema de analytics e tabela final organizada
+- preparar o projeto para múltiplas cidades ou regiões
+- criar dashboards para visualização dos dados climáticos
 
 ---
 
@@ -144,4 +248,4 @@ Desenvolvido por Samuel Afonso.
 
 ## 📝 Observação
 
-Este README foi estruturado para apresentar o projeto de forma clara para GitHub, com foco em profissionalismo, documentação técnica e preparação para expansão com orquestração de dados.
+Este README foi estruturado com foco em clareza, profissionalismo e apresentação para GitHub, mantendo o projeto fácil de entender tanto para uso local quanto para evolução com pipeline orquestrado.
