@@ -1,6 +1,7 @@
+"""
 from src.extract_data import extract_weather_data
 from src.transform_data import data_transformation
-from src.load import load_data
+from src.load_data import load_weather_data
 import os
 from pathlib import Path
 from dotenv import load_dotenv
@@ -28,7 +29,7 @@ def pipeline():
         df = data_transformation()
 
         logging.info("Carregando os dados no PostgreSQL.")
-        load_data(table_name, df)
+        load_weather_data(table_name, df)
 
         logging.info("Pipeline finalizado com sucesso.")
     except Exception:
@@ -38,3 +39,4 @@ def pipeline():
 
 if __name__ == "__main__":
     pipeline()
+"""

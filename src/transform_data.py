@@ -100,9 +100,15 @@ def normalize_datatime_columns(df: pd.DataFrame, columns_name: list[str]) -> pd.
     return df
 
 
-def data_transformation():
+def data_transformation(raw_data: dict | None = None) -> pd.DataFrame:
     logging.info("Iniciando transformação dos dados meteorológicos.")
-    df = create_dataframe(path_name)
+
+    if raw_data:
+        df = pd.json_normalize(raw_data)
+        logging.info("\n Dataframe criado a partir dos dados retornados pela API")
+    else:
+        df = create_dataframe(path_name)
+
     df = normalize_weather_columns(df)
     df = drop_columns(df, columns_name_to_drop)
     df = rename_columns(df, columns_name_to_remane)

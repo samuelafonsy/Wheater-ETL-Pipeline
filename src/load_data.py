@@ -12,27 +12,30 @@ logging.basicConfig(
     format="%(asctime)s - %(levelname)s - %(message)s"
 )
 
+# Configuração carregada pelo módulo
 env_path = Path(__file__).resolve().parent.parent / "config" / ".env"
 load_dotenv(env_path)
 
-user = os.getenv("user")
-password = os.getenv("password")
-database = os.getenv("database")
-host = "localhost"
+user = (os.getenv("DB_USER") or os.getenv("user") or "weather").strip()
+password = (os.getenv("DB_PASSWORD") or os.getenv("password") or "weather123").strip()
+database = (os.getenv("DB_DATABASE") or os.getenv("database") or "weather_db").strip()
+host = (os.getenv("DB_HOST") or "weather-postgres").strip()
+port = (os.getenv("DB_PORT") or "5432").strip()
 
 
 def get_engine():
+    if not all((user, password, database, host, port)):
+        raise ValueError("Configuração incompleta do PostgreSQL. Verifique DB_USER, DB_PASSWORD, DB_DATABASE, DB_HOST e DB_PORT.")
+
     logging.info(f"Conectando ao host {host} na base de dados {database}.")
     return create_engine(
-        f"postgresql+psycopg2://{user}:{quote_plus(password)}@{host}:5432/{database}"
+        f"postgresql+psycopg2://{quote_plus(user)}:{quote_plus(password)}@{host}:{port}/{database}"
     )
 
 
-engine = get_engine()
-
-
-def load_data(table_name: str, df: pd.DataFrame):
+def load_weather_data(table_name: str, df: pd.DataFrame):
     """Carrega o DataFrame para uma tabela no PostgreSQL."""
+    engine = get_engine()
     df.to_sql(
         name=table_name,
         con=engine,
