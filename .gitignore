@@ -40,5 +40,17 @@ config/.env.*
 .idea/
 .DS_Store
 
+
+# Generated data and logs
+*.log
+*.csv
+*.json
+*.parquet
+logs/
+!data/.gitkeep
+!docs/**/*.md
+
+# Airflow runtime config
+config/airflow.cfgclear
 # OS files
 Thumbs.db
