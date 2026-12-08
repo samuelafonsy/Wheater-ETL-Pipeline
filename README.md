@@ -220,7 +220,7 @@ extrair  →  transformar  →  carregar
 | `carregar` | Grava os dados tratados na tabela do PostgreSQL |
 
 <p align="center">
-  <img src="docs/airflow_dag.png" alt="DAG weather_pipeline no Airflow com as tarefas executadas com sucesso" width="100%">
+  <img src="docs/da.png" alt="DAG weather_pipeline no Airflow com as tarefas executadas com sucesso" width="100%">
 </p>
 
 ### Monitorização
