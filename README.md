@@ -197,22 +197,61 @@ Isso permite que os dados sejam persistidos para consulta posterior em SQL ou fe
 
 ## 🛠️ Airflow
 
-Este projeto já está estruturado para evoluir para uma orquestração com Apache Airflow.
+O pipeline é orquestrado com Apache Airflow, que automatiza todo o fluxo ETL através da DAG `weather_pipeline`, executada de hora em hora.
 
-A ideia para o próximo passo é criar DAGs com as etapas:
+### DAG `weather_pipeline`
 
-- `extract_weather_data`
-- `transform_weather_data`
-- `load_weather_data`
-- `quality_checks`
-- `notify_alerts`
+| Propriedade | Valor |
+|---|---|
+| **ID da DAG** | `weather_pipeline` |
+| **Agendamento** | `0 * * * *` (a cada hora, no minuto 0) |
+| **Interface** | `http://localhost:8080` |
 
-Com o Airflow, será possível:
+As tarefas são executadas em sequência, e cada uma só começa depois de a anterior terminar com sucesso:
 
-- agendar a execução a cada hora ou dia
-- monitorar falhas
-- rastrear logs de execução
-- melhorar a confiabilidade do pipeline
+```text
+extrair  →  transformar  →  carregar
+```
+
+| Tarefa | O que faz |
+|---|---|
+| `extrair` | Consulta a API do OpenWeather e guarda a resposta em JSON |
+| `transformar` | Normaliza o JSON e converte os campos em colunas tabulares com Pandas |
+| `carregar` | Grava os dados tratados na tabela do PostgreSQL |
+
+<p align="center">
+  <img src="docs/airflow_dag.png" alt="DAG weather_pipeline no Airflow com as tarefas executadas com sucesso" width="100%">
+</p>
+
+### Monitorização
+
+Pela interface do Airflow é possível acompanhar:
+
+- o estado de cada tarefa (sucesso, falha ou em execução)
+- a data da última execução e da próxima execução agendada
+- a duração de cada execução, com o tempo em fila e o tempo de processamento
+- as execuções e tarefas com falha
+- os logs de cada tarefa, para diagnosticar erros
+- o calendário de execuções e o código da DAG
+
+### Como executar com Airflow
+
+1. Suba os serviços com Docker:
+
+```bash
+docker compose up -d
+```
+
+2. Abra `http://localhost:8080` no navegador.
+3. Ative a DAG `weather_pipeline` no interruptor ao lado do nome.
+4. A DAG passa a correr de hora em hora. Para testar de imediato, use o botão **Gatilho** (trigger).
+
+### Evolução da DAG
+
+Tarefas previstas para as próximas versões:
+
+- `quality_checks`: validações de qualidade dos dados antes da carga
+- `notify_alerts`: alertas em caso de falha
 
 ---
 
