@@ -4,7 +4,6 @@ Pipeline ETL em Python para coleta, transformação e armazenamento de dados met
 
 Este projeto foi desenvolvido para demonstrar um fluxo real de engenharia de dados, desde a extração de dados externos até a carga em banco relacional para análise e exploração posterior.
 
----
 
 ## 📌 Índice
 
